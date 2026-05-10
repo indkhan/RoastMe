@@ -1,0 +1,16 @@
+{
+  "placeholderImages": [
+    {
+      "id": "hero-fire",
+      "description": "Abstract fire and sparks",
+      "imageUrl": "https://picsum.photos/seed/roast1/1200/800",
+      "imageHint": "fire sparks"
+    },
+    {
+      "id": "roast-card-bg",
+      "description": "Textured dark background",
+      "imageUrl": "https://picsum.photos/seed/roast2/800/600",
+      "imageHint": "dark texture"
+    }
+  ]
+}
