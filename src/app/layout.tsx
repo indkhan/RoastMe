@@ -2,9 +2,13 @@ import type {Metadata, Viewport} from 'next';
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster"
 
+/** Canonical URL for OG/metadata; override with NEXT_PUBLIC_SITE_URL in any environment. */
 const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL ||
-  (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : undefined);
+  (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : undefined) ||
+  (process.env.NODE_ENV === 'production'
+    ? 'https://roastedme.vercel.app'
+    : undefined);
 
 export const metadata: Metadata = {
   title: 'RoastMe | Get Roasted by AI',
