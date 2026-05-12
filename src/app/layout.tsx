@@ -1,11 +1,19 @@
-import type {Metadata} from 'next';
+import type {Metadata, Viewport} from 'next';
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster"
+
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : undefined);
 
 export const metadata: Metadata = {
   title: 'RoastMe | Get Roasted by AI',
   description: 'Find out what your friends really think of you. Get a savage AI-generated roast and share it.',
-  /** Tab color; favicon comes from `app/icon.svg`, touch icon from `app/apple-icon.tsx` (file convention). */
+  ...(siteUrl ? {metadataBase: new URL(siteUrl)} : {}),
+};
+
+/** Chrome / Safari UI tint; favicon from `app/icon.svg`, touch icon from `app/apple-icon.tsx`. */
+export const viewport: Viewport = {
   themeColor: '#2A2422',
 };
 
