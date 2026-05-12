@@ -14,6 +14,7 @@ function isOtherAnswer(q: Question, answer: string | undefined): boolean {
 }
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { Progress } from '@/components/ui/progress';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronRight, ChevronLeft, Flame, Loader2 } from 'lucide-react';
@@ -26,12 +27,15 @@ export default function RoastPage() {
   const [step, setStep] = useState(0); 
   const [name, setName] = useState('');
   const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [additionalNotes, setAdditionalNotes] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const totalSteps = ROAST_QUESTIONS.length + 1;
+  const totalSteps = ROAST_QUESTIONS.length + 2;
   const progress = ((step + 1) / totalSteps) * 100;
 
-  const currentQuestion = step > 0 ? ROAST_QUESTIONS[step - 1] : null;
+  const currentQuestion =
+    step > 0 && step <= ROAST_QUESTIONS.length ? ROAST_QUESTIONS[step - 1] : null;
+  const isAdditionalNotesStep = step === ROAST_QUESTIONS.length + 1;
 
   const handleNext = () => {
     if (step < totalSteps - 1) {
@@ -57,9 +61,11 @@ export default function RoastPage() {
         answer: answers[q.id] || 'Prefer not to say'
       }));
 
+      const trimmedNotes = additionalNotes.trim();
       const result = await generatePersonalRoast({
         userName: name,
-        answers: formattedAnswers
+        answers: formattedAnswers,
+        ...(trimmedNotes.length > 0 ? {additionalNotes: trimmedNotes} : {}),
       });
 
       const roastId = Math.random().toString(36).substring(7);
@@ -89,6 +95,7 @@ export default function RoastPage() {
 
   const canContinue = () => {
     if (step === 0) return name.trim().length > 0;
+    if (isAdditionalNotesStep) return true;
     if (currentQuestion) {
       return answers[currentQuestion.id] && answers[currentQuestion.id].trim().length > 0;
     }
@@ -115,7 +122,7 @@ export default function RoastPage() {
       <div className="mb-12 space-y-4">
         <Progress value={progress} className="h-2" />
         <div className="flex justify-between items-center text-xs font-medium text-muted-foreground uppercase tracking-widest">
-          <span>Question {step + 1} of {totalSteps}</span>
+          <span>Step {step + 1} of {totalSteps}</span>
           <span className="text-primary font-bold">{Math.round(progress)}%</span>
         </div>
       </div>
@@ -143,6 +150,27 @@ export default function RoastPage() {
                   onChange={(e) => setName(e.target.value)}
                   className="h-14 text-xl bg-secondary/50 border-none focus-visible:ring-2 focus-visible:ring-primary rounded-xl"
                   onKeyDown={(e) => e.key === 'Enter' && canContinue() && handleNext()}
+                />
+              </div>
+            ) : isAdditionalNotesStep ? (
+              <div className="space-y-6">
+                <div className="space-y-2">
+                  <h2 className="text-3xl font-bold leading-tight">
+                    Anything else we should know?
+                  </h2>
+                  <p className="text-muted-foreground">
+                    Optional—dump hobbies, habits, secrets, or context. The more you write, the more
+                    specific the roast.
+                  </p>
+                </div>
+                <Textarea
+                  autoFocus
+                  placeholder={
+                    'e.g. I quote The Office in every conversation, I dodge phone calls, I swear I am low-maintenance…'
+                  }
+                  value={additionalNotes}
+                  onChange={(e) => setAdditionalNotes(e.target.value)}
+                  className="min-h-[140px] text-lg bg-secondary/50 border-none focus-visible:ring-2 focus-visible:ring-primary rounded-xl resize-y"
                 />
               </div>
             ) : currentQuestion ? (

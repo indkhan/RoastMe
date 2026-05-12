@@ -21,6 +21,7 @@ const GeneratePersonalRoastInputSchema = z.object({
       })
     )
     .describe('An array of questions and their corresponding answers from the user questionnaire.'),
+  additionalNotes: z.string().optional().describe('Optional extra details the user wrote about themselves.'),
 });
 export type GeneratePersonalRoastInput = z.infer<typeof GeneratePersonalRoastInputSchema>;
 
@@ -57,7 +58,11 @@ Rules of Engagement:
 User's Questionnaire Data:
 {{#each answers}}
 - {{question}}: {{answer}}
-{{/each}}`,
+{{/each}}
+{{#if additionalNotes}}
+Optional extra context from the user:
+{{{additionalNotes}}}
+{{/if}}`,
   config: {
     safetySettings: [
       {
