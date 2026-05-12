@@ -3,7 +3,15 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ROAST_QUESTIONS } from '@/lib/questions';
+import { ROAST_QUESTIONS, type Question } from '@/lib/questions';
+
+/** True when the answer is custom ("Other") — not one of the preset options (including empty string after picking Other). */
+function isOtherAnswer(q: Question, answer: string | undefined): boolean {
+  if (!q.allowOther || q.type !== 'choice') return false;
+  if (answer === undefined) return false;
+  const opts = q.options ?? [];
+  return !opts.includes(answer);
+}
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Progress } from '@/components/ui/progress';
@@ -148,19 +156,55 @@ export default function RoastPage() {
                     {currentQuestion.options?.map((option) => (
                       <button
                         key={option}
+                        type="button"
                         onClick={() => {
                           setAnswers({ ...answers, [currentQuestion.id]: option });
                           setTimeout(handleNext, 200);
                         }}
                         className={`p-4 text-left rounded-xl transition-all border-2 ${
-                          answers[currentQuestion.id] === option 
-                            ? 'bg-primary/10 border-primary text-primary font-bold shadow-lg shadow-primary/10' 
+                          answers[currentQuestion.id] === option &&
+                          !isOtherAnswer(currentQuestion, answers[currentQuestion.id])
+                            ? 'bg-primary/10 border-primary text-primary font-bold shadow-lg shadow-primary/10'
                             : 'bg-secondary/40 border-transparent hover:bg-secondary/60 text-foreground'
                         }`}
                       >
                         {option}
                       </button>
                     ))}
+                    {currentQuestion.allowOther ? (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setAnswers({ ...answers, [currentQuestion.id]: '' })
+                          }
+                          className={`p-4 text-left rounded-xl transition-all border-2 ${
+                            isOtherAnswer(currentQuestion, answers[currentQuestion.id])
+                              ? 'bg-primary/10 border-primary text-primary font-bold shadow-lg shadow-primary/10'
+                              : 'bg-secondary/40 border-transparent hover:bg-secondary/60 text-foreground'
+                          }`}
+                        >
+                          Other
+                        </button>
+                        {isOtherAnswer(currentQuestion, answers[currentQuestion.id]) ? (
+                          <Input
+                            autoFocus
+                            placeholder={currentQuestion.placeholder ?? 'Your answer…'}
+                            value={answers[currentQuestion.id] ?? ''}
+                            onChange={(e) =>
+                              setAnswers({
+                                ...answers,
+                                [currentQuestion.id]: e.target.value,
+                              })
+                            }
+                            className="h-14 text-xl bg-secondary/50 border-none focus-visible:ring-2 focus-visible:ring-primary rounded-xl"
+                            onKeyDown={(e) =>
+                              e.key === 'Enter' && canContinue() && handleNext()
+                            }
+                          />
+                        ) : null}
+                      </>
+                    ) : null}
                   </div>
                 ) : (
                   <Input
