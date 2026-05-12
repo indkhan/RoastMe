@@ -5,6 +5,8 @@ import { Toaster } from "@/components/ui/toaster"
 export const metadata: Metadata = {
   title: 'RoastMe | Get Roasted by AI',
   description: 'Find out what your friends really think of you. Get a savage AI-generated roast and share it.',
+  /** Tab color; favicon comes from `app/icon.svg`, touch icon from `app/apple-icon.tsx` (file convention). */
+  themeColor: '#2A2422',
 };
 
 export default function RootLayout({
