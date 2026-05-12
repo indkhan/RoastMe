@@ -52,6 +52,9 @@ export default function ResultPage({ params }: { params: Promise<{ id: string }>
         cacheBust: true,
         pixelRatio: 2,
         backgroundColor: "#2a2422",
+        // Cross-origin stylesheets (e.g. Google Fonts) block cssRules; skipping
+        // font embed avoids that path. Card still uses your theme via cloned styles.
+        skipFonts: true,
       });
       const a = document.createElement("a");
       a.href = dataUrl;
